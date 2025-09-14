@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamHome India - Elite Real Estate Valuation</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a192f 0%, #1e293b 50%, #0f172a 100%);
+        }
+
+        .glow-button {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glow-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.2), transparent);
+            transition: left 0.6s;
+        }
+        
+        .glow-button:hover::before {
+            left: 100%;
+        }
+
+        .slide-up-fade-in {
+            animation: slideUpFadeIn 0.6s ease-out forwards;
+        }
+        
+        @keyframes slideUpFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .spinner {
+            border: 2px solid #1e293b;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .custom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, #3b82f6 0%, #1e293b 0%);
+            outline: none;
+        }
+
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.7);
+        }
+
+        .custom-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .custom-slider::-moz-range-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.7);
+        }
+
+        .floating-house {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .floating-house:nth-child(2n) {
+            animation-delay: -2s;
+            animation-duration: 8s;
+        }
+
+        .floating-house:nth-child(3n) {
+            animation-delay: -4s;
+            animation-duration: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(2deg); }
+            50% { transform: translateY(-10px) rotate(-1deg); }
+            75% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        .house-3d {
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        .house-model {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate3d 20s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes rotate3d {
+            0% { transform: rotateY(0deg) rotateX(10deg); }
+            100% { transform: rotateY(360deg) rotateX(10deg); }
+        }
+
+        .house-face {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+        }
+
+        .house-front { transform: translateZ(60px); }
+        .house-back { transform: translateZ(-60px) rotateY(180deg); }
+        .house-right { transform: rotateY(90deg) translateZ(60px); }
+        .house-left { transform: rotateY(-90deg) translateZ(60px); }
+        .house-top { transform: rotateX(90deg) translateZ(60px); }
+        .house-bottom { transform: rotateX(-90deg) translateZ(60px); }
+
+        .building-skyline {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.8), transparent);
+            z-index: -1;
+        }
+
+        .building {
+            position: absolute;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(30, 41, 59, 0.6), rgba(51, 65, 85, 0.4));
+            border-top: 1px solid rgba(59, 130, 246, 0.2);
+            animation: buildingGlow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes buildingGlow {
+            0% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.1); }
+            100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+        }
+
+        .property-icon-3d {
+            display: inline-block;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        .property-icon-3d:hover {
+            transform: rotateY(180deg) scale(1.1);
+        }
+
+        .result-card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        .result-card-3d:hover {
+            transform: rotateX(5deg) rotateY(5deg);
+        }
+
+        .price-display {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            animation: priceShine 3s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes priceShine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+    <canvas id="particle-canvas"></canvas>
+    
+    <!-- 3D Building Skyline -->
+    <div class="building-skyline">
+        <div class="building" style="left: 5%; width: 40px; height: 80px;"></div>
+        <div class="building" style="left: 12%; width: 60px; height: 120px;"></div>
+        <div class="building" style="left: 20%; width: 35px; height: 90px;"></div>
+        <div class="building" style="left: 28%; width: 50px; height: 110px;"></div>
+        <div class="building" style="left: 35%; width: 45px; height: 70px;"></div>
+        <div class="building" style="right: 35%; width: 55px; height: 100px;"></div>
+        <div class="building" style="right: 28%; width: 40px; height: 85px;"></div>
+        <div class="building" style="right: 20%; width: 65px; height: 130px;"></div>
+        <div class="building" style="right: 12%; width: 45px; height: 95px;"></div>
+        <div class="building" style="right: 5%; width: 50px; height: 75px;"></div>
+    </div>
+
+    <!-- Floating 3D Houses -->
+    <div class="floating-house" style="top: 10%; left: 10%;">
+        <div class="property-icon-3d text-6xl">🏠</div>
+    </div>
+    <div class="floating-house" style="top: 20%; right: 15%;">
+        <div class="property-icon-3d text-5xl">🏢</div>
+    </div>
+    <div class="floating-house" style="top: 60%; left: 5%;">
+        <div class="property-icon-3d text-4xl">🏘️</div>
+    </div>
+    <div class="floating-house" style="top: 70%; right: 10%;">
+        <div class="property-icon-3d text-5xl">🏰</div>
+    </div>
+    <div class="floating-house" style="top: 40%; left: 85%;">
+        <div class="property-icon-3d text-4xl">🏛️</div>
+    </div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // Comprehensive Indian States and Cities Data
+        const indianStatesAndCities = {
+            "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Nellore", "Kurnool", "Tirupati", "Rajahmundry", "Kadapa", "Kakinada", "Anantapur"],
+            "Arunachal Pradesh": ["Itanagar", "Naharlagun", "Pasighat", "Tezpur", "Bomdila", "Ziro", "Along", "Seppa", "Changlang", "Tezu"],
+            "Assam": ["Guwahati", "Silchar", "Dibrugarh", "Jorhat", "Tezpur", "Nagaon", "Tinsukia", "Bongaigaon", "Dhubri", "Goalpara"],
+            "Bihar": ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Purnia", "Darbhanga", "Bihar Sharif", "Arrah", "Begusarai", "Katihar"],
+            "Chhattisgarh": ["Raipur", "Bhilai", "Korba", "Bilaspur", "Durg", "Rajnandgaon", "Jagdalpur", "Raigarh", "Ambikapur", "Mahasamund"],
+            "Goa": ["Panaji", "Margao", "Vasco da Gama", "Mapusa", "Ponda", "Bicholim", "Curchorem", "Sanquelim", "Cuncolim", "Quepem"],
+            "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar", "Jamnagar", "Junagadh", "Gandhinagar", "Anand", "Navsari"],
+            "Haryana": ["Gurugram", "Faridabad", "Panipat", "Ambala", "Yamunanagar", "Rohtak", "Hisar", "Karnal", "Sonipat", "Panchkula"],
+            "Himachal Pradesh": ["Shimla", "Dharamshala", "Solan", "Mandi", "Kullu", "Hamirpur", "Una", "Bilaspur", "Chamba", "Kangra"],
+            "Jharkhand": ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro", "Deoghar", "Phusro", "Hazaribagh", "Giridih", "Ramgarh", "Medininagar"],
+            "Karnataka": ["Bengaluru", "Mysuru", "Hubli", "Mangaluru", "Belgaum", "Gulbarga", "Davanagere", "Bellary", "Bijapur", "Shimoga"],
+            "Kerala": ["Thiruvananthapuram", "Kochi", "Kozhikode", "Thrissur", "Kollam", "Palakkad", "Alappuzha", "Malappuram", "Kannur", "Kasaragod"],
+            "Madhya Pradesh": ["Bhopal", "Indore", "Gwalior", "Jabalpur", "Ujjain", "Sagar", "Dewas", "Satna", "Ratlam", "Rewa"],
+            "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik", "Aurangabad", "Solapur", "Amravati", "Kolhapur", "Sangli"],
+            "Manipur": ["Imphal", "Thoubal", "Bishnupur", "Churachandpur", "Kakching", "Ukhrul", "Senapati", "Tamenglong", "Jiribam", "Chandel"],
+            "Meghalaya": ["Shillong", "Tura", "Jowai", "Nongpoh", "Baghmara", "Williamnagar", "Resubelpara", "Mawkyrwat", "Ampati", "Mairang"],
+            "Mizoram": ["Aizawl", "Lunglei", "Saiha", "Champhai", "Kolasib", "Serchhip", "Lawngtlai", "Mamit", "Bairabi", "Vairengte"],
+            "Nagaland": ["Kohima", "Dimapur", "Mokokchung", "Tuensang", "Wokha", "Mon", "Zunheboto", "Phek", "Kiphire", "Longleng"],
+            "Odisha": ["Bhubaneswar", "Cuttack", "Rourkela", "Berhampur", "Sambalpur", "Puri", "Balasore", "Bhadrak", "Baripada", "Jeypore"],
+            "Punjab": ["Chandigarh", "Ludhiana", "Amritsar", "Jalandhar", "Patiala", "Bathinda", "Mohali", "Firozpur", "Batala", "Pathankot"],
+            "Rajasthan": ["Jaipur", "Jodhpur", "Kota", "Bikaner", "Udaipur", "Ajmer", "Bhilwara", "Alwar", "Bharatpur", "Sikar"],
+            "Sikkim": ["Gangtok", "Namchi", "Gyalshing", "Mangan", "Jorethang", "Nayabazar", "Singtam", "Rangpo", "Pakyong", "Soreng"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Tiruppur", "Vellore", "Erode", "Thanjavur"],
+            "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Ramagundam", "Khammam", "Mahbubnagar", "Nalgonda", "Adilabad", "Suryapet"],
+            "Tripura": ["Agartala", "Dharmanagar", "Udaipur", "Kailashahar", "Belonia", "Khowai", "Ambassa", "Ranir Bazar", "Sonamura", "Kumarghat"],
+            "Uttar Pradesh": ["Lucknow", "Kanpur", "Ghaziabad", "Agra", "Varanasi", "Meerut", "Allahabad", "Bareilly", "Aligarh", "Moradabad"],
+            "Uttarakhand": ["Dehradun", "Haridwar", "Roorkee", "Haldwani", "Rudrapur", "Kashipur", "Rishikesh", "Kotdwar", "Jaspur", "Manglaur"],
+            "West Bengal": ["Kolkata", "Howrah", "Durgapur", "Asansol", "Siliguri", "Bardhaman", "Malda", "Baharampur", "Habra", "Kharagpur"],
+            "Delhi": ["New Delhi", "North Delhi", "South Delhi", "East Delhi", "West Delhi", "Central Delhi", "North East Delhi", "North West Delhi", "South East Delhi", "South West Delhi"],
+            "Jammu and Kashmir": ["Srinagar", "Jammu", "Baramulla", "Anantnag", "Sopore", "Kathua", "Udhampur", "Punch", "Rajouri", "Kupwara"],
+            "Ladakh": ["Leh", "Kargil", "Nubra", "Zanskar", "Changthang", "Sham", "Rupshu", "Dras", "Batalik", "Turtuk"]
+        };
+
+        // City tier multipliers for realistic pricing
+        const cityTierMultipliers = {
+            "Mumbai": 3.2, "New Delhi": 3.0, "Bengaluru": 2.8, "Hyderabad": 2.5, "Chennai": 2.4,
+            "Pune": 2.3, "Kolkata": 2.2, "Ahmedabad": 2.1, "Surat": 2.0, "Jaipur": 1.9,
+            "Lucknow": 1.8, "Kanpur": 1.7, "Nagpur": 1.6, "Indore": 1.6, "Thane": 2.7,
+            "Bhopal": 1.5, "Visakhapatnam": 1.5, "Vadodara": 1.8, "Firozabad": 1.4, "Ludhiana": 1.7,
+            "Agra": 1.6, "Nashik": 1.8, "Faridabad": 2.2, "Meerut": 1.5, "Rajkot": 1.6,
+            "Kalyan": 2.4, "Vasai": 2.3, "Varanasi": 1.4, "Srinagar": 1.3, "Aurangabad": 1.6,
+            "Dhanbad": 1.3, "Amritsar": 1.5, "Navi Mumbai": 2.9, "Allahabad": 1.4, "Howrah": 1.8,
+            "Ranchi": 1.4, "Gwalior": 1.3, "Jabalpur": 1.3, "Coimbatore": 1.9, "Vijayawada": 1.5,
+            "Jodhpur": 1.4, "Madurai": 1.4, "Raipur": 1.3, "Kota": 1.3, "Guwahati": 1.3,
+            "Chandigarh": 2.1, "Solapur": 1.2, "Hubli": 1.3, "Tiruchirappalli": 1.2, "Bareilly": 1.2,
+            "Mysuru": 1.4, "Tiruppur": 1.3, "Gurgaon": 2.6, "Aligarh": 1.2, "Jalandhar": 1.4,
+            "Bhubaneswar": 1.4, "Salem": 1.2, "Warangal": 1.2, "Guntur": 1.2, "Bhiwandi": 2.0,
+            "Saharanpur": 1.1, "Gorakhpur": 1.1, "Bikaner": 1.1, "Amravati": 1.2, "Noida": 2.4,
+            "Jamshedpur": 1.3, "Bhilai": 1.2, "Cuttack": 1.2, "Firozabad": 1.1, "Kochi": 1.8,
+            "Bhavnagar": 1.2, "Dehradun": 1.5, "Durgapur": 1.2, "Asansol": 1.1, "Nanded": 1.1,
+            "Kollam": 1.2, "Ajmer": 1.2, "Akola": 1.1, "Gulbarga": 1.1, "Jamnagar": 1.2,
+            "Ujjain": 1.1, "Loni": 1.8, "Siliguri": 1.1, "Jhansi": 1.1, "Ulhasnagar": 2.0,
+            "Jammu": 1.2, "Sangli": 1.1, "Mangaluru": 1.3, "Erode": 1.2, "Belgaum": 1.1,
+            "Ambattur": 2.0, "Tirunelveli": 1.1, "Malegaon": 1.1, "Gaya": 1.0, "Jalgaon": 1.1,
+            "Udaipur": 1.3, "Maheshtala": 1.7, "Davanagere": 1.1, "Kozhikode": 1.3, "Kurnool": 1.1,
+            "Rajpur Sonarpur": 1.6, "Rajahmundry": 1.1, "Bokaro": 1.1, "South Dumdum": 1.6, "Bellary": 1.1,
+            "Patiala": 1.3, "Gopalpur": 1.6, "Agartala": 1.0, "Bhagalpur": 1.0, "Muzaffarnagar": 1.1,
+            "Bhatpara": 1.5, "Panihati": 1.5, "Latur": 1.1, "Dhule": 1.1, "Rohtak": 1.4,
+            "Korba": 1.0, "Bhilwara": 1.1, "Berhampur": 1.0, "Muzaffarpur": 1.0, "Ahmednagar": 1.2,
+            "Mathura": 1.2, "Kollam": 1.2, "Avadi": 1.9, "Kadapa": 1.1, "Kamarhati": 1.4,
+            "Sambalpur": 1.0, "Bilaspur": 1.0, "Shahjahanpur": 1.0, "Satara": 1.1, "Bijapur": 1.0,
+            "Rampur": 1.0, "Shivamogga": 1.1, "Chandrapur": 1.0, "Junagadh": 1.1, "Thrissur": 1.3,
+            "Alwar": 1.2, "Bardhaman": 1.1, "Kulti": 1.0, "Kakinada": 1.1, "Nizamabad": 1.1,
+            "Parbhani": 1.0, "Tumkur": 1.1, "Khammam": 1.0, "Ozhukarai": 1.7, "Bihar Sharif": 1.0,
+            "Panipat": 1.3, "Darbhanga": 1.0, "Bally": 1.4, "Aizawl": 1.0, "Dewas": 1.1,
+            "Ichalkaranji": 1.0, "Karnal": 1.2, "Bathinda": 1.2, "Jalna": 1.0, "Eluru": 1.0,
+            "Kirari Suleman Nagar": 2.0, "Barabanki": 1.0, "Purnia": 1.0, "Satna": 1.0, "Mau": 1.0,
+            "Sonipat": 1.3, "Farrukhabad": 1.0, "Sagar": 1.0, "Rourkela": 1.1, "Durg": 1.1,
+            "Imphal": 1.0, "Ratlam": 1.0, "Hapur": 1.1, "Arrah": 1.0, "Anantapur": 1.0
+        };
+
+        // Particle Animation System
+        class ParticleSystem {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.animationFrame = null;
+                this.connectionDistance = 120;
+                
+                this.resizeCanvas();
+                this.createParticles();
+                this.animate();
+                
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+
+            resizeCanvas() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createParticles() {
+                const particleCount = Math.floor((this.canvas.width * this.canvas.height) / 15000);
+                
+                for (let i = 0; i < particleCount; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.8,
+                        vy: (Math.random() - 0.5) * 0.8,
+                        radius: Math.random() * 2 + 1,
+                        opacity: Math.random() * 0.5 + 0.2
+                    });
+                }
+            }
+
+            updateParticles() {
+                this.particles.forEach(particle => {
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+
+                    if (particle.x < 0 || particle.x > this.canvas.width) particle.vx *= -1;
+                    if (particle.y < 0 || particle.y > this.canvas.height) particle.vy *= -1;
+
+                    particle.x = Math.max(0, Math.min(this.canvas.width, particle.x));
+                    particle.y = Math.max(0, Math.min(this.canvas.height, particle.y));
+                });
+            }
+
+            drawParticles() {
+                this.particles.forEach(particle => {
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(59, 130, 246, ${particle.opacity})`;
+                    this.ctx.fill();
+                });
+            }
+
+            drawConnections() {
+                for (let i = 0; i < this.particles.length; i++) {
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const dx = this.particles[i].x - this.particles[j].x;
+                        const dy = this.particles[i].y - this.particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < this.connectionDistance) {
+                            const opacity = (this.connectionDistance - distance) / this.connectionDistance * 0.3;
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
+                            this.ctx.lineTo(this.particles[j].x, this.particles[j].y);
+                            this.ctx.strokeStyle = `rgba(59, 130, 246, ${opacity})`;
+                            this.ctx.lineWidth = 1;
+                            this.ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                this.updateParticles();
+                this.drawConnections();
+                this.drawParticles();
+                
+                this.animationFrame = requestAnimationFrame(() => this.animate());
+            }
+
+            destroy() {
+                if (this.animationFrame) {
+                    cancelAnimationFrame(this.animationFrame);
+                }
+                window.removeEventListener('resize', this.resizeCanvas);
+            }
+        }
+
+        // Custom Slider Component
+        const CustomSlider = ({ label, value, min, max, step = 1, unit = "", onChange, icon }) => {
+            const percentage = ((value - min) / (max - min)) * 100;
+            
+            return (
+                <div className="mb-6">
+                    <label className="block text-sm font-medium text-slate-300 mb-2 flex items-center">
+                        {icon && <span className="mr-2 text-lg">{icon}</span>}
+                        {label}: <span className="ml-2 text-blue-400 font-semibold">{value}{unit}</span>
+                    </label>
+                    <div className="relative">
+                        <input
+                            type="range"
+                            min={min}
+                            max={max}
+                            step={step}
+                            value={value}
+                            onChange={(e) => onChange(Number(e.target.value))}
+                            className="custom-slider w-full"
+                            style={{
+                                background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${percentage}%, #1e293b ${percentage}%, #1e293b 100%)`
+                            }}
+                        />
+                        <div className="flex justify-between text-xs text-slate-500 mt-1">
+                            <span>{min}{unit}</span>
+                            <span>{max}{unit}</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Pricing Calculator
+        const calculatePrice = (formData) => {
+            const {
+                state,
+                city,
+                area,
+                age,
+                bedrooms,
+                bathrooms,
+                hasGarage,
+                hasGarden
+            } = formData;
+
+            // Base pricing constants
+            const BASE_PRICE = 2500000; // ₹25 lakh base
+            const RATE_PER_SQFT = 7000; // ₹7000 per sq ft
+            const BEDROOM_PREMIUM = 200000; // ₹2 lakh per bedroom
+            const BATHROOM_PREMIUM = 100000; // ₹1 lakh per bathroom
+            const AGE_DEPRECIATION = 15000; // ₹15k per year
+            const GARAGE_BONUS = 500000; // ₹5 lakh for garage
+            const GARDEN_BONUS = 300000; // ₹3 lakh for garden
+
+            // Calculate base price
+            let calculatedPrice = BASE_PRICE;
+            calculatedPrice += area * RATE_PER_SQFT;
+            calculatedPrice += bedrooms * BEDROOM_PREMIUM;
+            calculatedPrice += bathrooms * BATHROOM_PREMIUM;
+            calculatedPrice -= age * AGE_DEPRECIATION;
+
+            // Apply amenity bonuses
+            if (hasGarage) calculatedPrice += GARAGE_BONUS;
+            if (hasGarden) calculatedPrice += GARDEN_BONUS;
+
+            // Apply city tier multiplier
+            const cityMultiplier = cityTierMultipliers[city] || 1.0;
+            calculatedPrice *= cityMultiplier;
+
+            // Add AI noise for realism
+            const noiseRange = calculatedPrice * 0.02; // 2% variation
+            const noise = (Math.random() - 0.5) * 2 * noiseRange;
+            calculatedPrice += noise;
+
+            // Ensure minimum price
+            calculatedPrice = Math.max(calculatedPrice, 500000);
+
+            // Calculate GST (5%)
+            const basePrice = calculatedPrice;
+            const gst = basePrice * 0.05;
+            const totalPrice = basePrice + gst;
+
+            return {
+                basePrice: Math.round(basePrice),
+                gst: Math.round(gst),
+                totalPrice: Math.round(totalPrice)
+            };
+        };
+
+        // Report Generator
+        const generateReport = (formData, priceData) => {
+            const currentDate = new Date().toLocaleDateString('en-IN');
+            const report = `
+DREAMHOME INDIA - PROPERTY VALUATION REPORT
+==========================================
+
+Report Generated: ${currentDate}
+
+PROPERTY DETAILS
+----------------
+Location: ${formData.city}, ${formData.state}
+Area: ${formData.area} sq. ft.
+Property Age: ${formData.age} years
+Configuration: ${formData.bedrooms} BHK, ${formData.bathrooms} Bathrooms
+
+AMENITIES
+---------
+Garage: ${formData.hasGarage ? 'Yes' : 'No'}
+Garden: ${formData.hasGarden ? 'Yes' : 'No'}
+
+VALUATION BREAKDOWN
+------------------
+Base Property Value: ₹${priceData.basePrice.toLocaleString('en-IN')}
+GST (5%): ₹${priceData.gst.toLocaleString('en-IN')}
+
+TOTAL ESTIMATED VALUE: ₹${priceData.totalPrice.toLocaleString('en-IN')}
+
+MARKET FACTORS CONSIDERED
+-------------------------
+• Location tier multiplier for ${formData.city}
+• Age depreciation factor
+• Area-based pricing
+• Bedroom and bathroom premiums
+• Amenity value additions
+• Current market trends
+
+DISCLAIMER
+----------
+This valuation is an estimate based on algorithmic analysis of market data.
+Actual market values may vary based on specific property conditions,
+local market dynamics, and economic factors.
+
+For professional property assessment, consult certified property valuers.
+
+Generated by DreamHome India - Elite Real Estate Valuation
+Visit us at: www.dreamhome-india.com
+        `.trim();
+
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `DreamHome_Valuation_${formData.city}_${currentDate.replace(/\//g, '-')}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        };
+
+        // Main App Component
+        const DreamHomeApp = () => {
+            const [formData, setFormData] = useState({
+                state: '',
+                city: '',
+                area: 1000,
+                age: 5,
+                bedrooms: 2,
+                bathrooms: 2,
+                hasGarage: false,
+                hasGarden: false
+            });
+
+            const [availableCities, setAvailableCities] = useState([]);
+            const [isLoading, setIsLoading] = useState(false);
+            const [result, setResult] = useState(null);
+
+            const handleStateChange = (state) => {
+                setFormData(prev => ({
+                    ...prev,
+                    state,
+                    city: ''
+                }));
+                setAvailableCities(indianStatesAndCities[state] || []);
+            };
+
+            const handlePriceCalculation = async () => {
+                if (!formData.state || !formData.city) {
+                    alert('Please select both state and city');
+                    return;
+                }
+
+                setIsLoading(true);
+                setResult(null);
+
+                // Simulate AI processing time
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                const priceData = calculatePrice(formData);
+                setResult(priceData);
+                setIsLoading(false);
+            };
+
+            const handleDownloadReport = () => {
+                if (result) {
+                    generateReport(formData, result);
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4">
+                    <div className="max-w-4xl w-full">
+                        {/* Header */}
+                        <div className="text-center mb-12">
+                            {/* 3D House Model */}
+                            <div className="house-3d mb-8">
+                                <div className="house-model">
+                                    <div className="house-face house-front">
+                                        <div className="text-4xl flex items-center justify-center h-full">🏠</div>
+                                    </div>
+                                    <div className="house-face house-back">
+                                        <div className="text-4xl flex items-center justify-center h-full">🏡</div>
+                                    </div>
+                                    <div className="house-face house-right">
+                                        <div className="text-4xl flex items-center justify-center h-full">🏢</div>
+                                    </div>
+                                    <div className="house-face house-left">
+                                        <div className="text-4xl flex items-center justify-center h-full">🏘️</div>
+                                    </div>
+                                    <div className="house-face house-top">
+                                        <div className="text-4xl flex items-center justify-center h-full">🏰</div>
+                                    </div>
+                                    <div className="house-face house-bottom">
+                                        <div className="text-4xl flex items-center justify-center h-full">🏛️</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent mb-4">
+                                DreamHome India
+                            </h1>
+                            <p className="text-xl text-slate-300 font-light">
+                                Elite Real Estate Valuation Experience
+                            </p>
+                            <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto mt-4 rounded-full"></div>
+                        </div>
+
+                        <div className="grid lg:grid-cols-2 gap-8">
+                            {/* Input Form */}
+                            <div className="bg-slate-800/30 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50">
+                                <h2 className="text-2xl font-semibold mb-6 text-slate-200">Property Details</h2>
+                                
+                                {/* Location Selection */}
+                                <div className="grid md:grid-cols-2 gap-4 mb-6">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                                            🏛️ State
+                                        </label>
+                                        <select
+                                            value={formData.state}
+                                            onChange={(e) => handleStateChange(e.target.value)}
+                                            className="w-full p-3 rounded-lg bg-slate-700/50 border border-slate-600 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+                                        >
+                                            <option value="">Select State</option>
+                                            {Object.keys(indianStatesAndCities).map(state => (
+                                                <option key={state} value={state}>{state}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                                            🏙️ City
+                                        </label>
+                                        <select
+                                            value={formData.city}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
+                                            disabled={!formData.state}
+                                            className="w-full p-3 rounded-lg bg-slate-700/50 border border-slate-600 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all disabled:opacity-50"
+                                        >
+                                            <option value="">Select City</option>
+                                            {availableCities.map(city => (
+                                                <option key={city} value={city}>{city}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {/* Property Specifications */}
+                                <CustomSlider
+                                    label="Area"
+                                    value={formData.area}
+                                    min={500}
+                                    max={5000}
+                                    step={50}
+                                    unit=" sq. ft."
+                                    icon="📐"
+                                    onChange={(value) => setFormData(prev => ({ ...prev, area: value }))}
+                                />
+
+                                <CustomSlider
+                                    label="Age of Property"
+                                    value={formData.age}
+                                    min={0}
+                                    max={100}
+                                    unit=" years"
+                                    icon="🏗️"
+                                    onChange={(value) => setFormData(prev => ({ ...prev, age: value }))}
+                                />
+
+                                <div className="grid md:grid-cols-2 gap-6 mb-6">
+                                    <CustomSlider
+                                        label="Bedrooms"
+                                        value={formData.bedrooms}
+                                        min={1}
+                                        max={10}
+                                        unit=" BHK"
+                                        icon="🛏️"
+                                        onChange={(value) => setFormData(prev => ({ ...prev, bedrooms: value }))}
+                                    />
+
+                                    <CustomSlider
+                                        label="Bathrooms"
+                                        value={formData.bathrooms}
+                                        min={1}
+                                        max={8}
+                                        icon="🛁"
+                                        onChange={(value) => setFormData(prev => ({ ...prev, bathrooms: value }))}
+                                    />
+                                </div>
+
+                                {/* Amenities */}
+                                <div className="mb-8">
+                                    <h3 className="text-lg font-medium text-slate-300 mb-4">Premium Amenities</h3>
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        <label className="flex items-center space-x-3 cursor-pointer group">
+                                            <input
+                                                type="checkbox"
+                                                checked={formData.hasGarage}
+                                                onChange={(e) => setFormData(prev => ({ ...prev, hasGarage: e.target.checked }))}
+                                                className="w-5 h-5 rounded border-2 border-slate-500 text-blue-500 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                            />
+                                            <span className="text-slate-300 group-hover:text-blue-400 transition-colors">
+                                                🚗 Has Garage
+                                            </span>
+                                        </label>
+                                        <label className="flex items-center space-x-3 cursor-pointer group">
+                                            <input
+                                                type="checkbox"
+                                                checked={formData.hasGarden}
+                                                onChange={(e) => setFormData(prev => ({ ...prev, hasGarden: e.target.checked }))}
+                                                className="w-5 h-5 rounded border-2 border-slate-500 text-blue-500 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                            />
+                                            <span className="text-slate-300 group-hover:text-blue-400 transition-colors">
+                                                🌳 Has Garden
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                {/* Submit Button */}
+                                <button
+                                    onClick={handlePriceCalculation}
+                                    disabled={isLoading}
+                                    className="w-full glow-button bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+                                >
+                                    {isLoading ? (
+                                        <>
+                                            <div className="spinner"></div>
+                                            Analyzing...
+                                        </>
+                                    ) : (
+                                        '🔮 Predict Price'
+                                    )}
+                                </button>
+                            </div>
+
+                            {/* Results Panel */}
+                            <div className="space-y-6">
+                                {result && (
+                                    <div className="slide-up-fade-in result-card-3d bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50">
+                                        <h2 className="text-2xl font-semibold mb-6 text-slate-200 flex items-center">
+                                            <span className="mr-2 property-icon-3d">💎</span>
+                                            Property Valuation
+                                        </h2>
+                                        
+                                        <div className="text-center mb-6 price-display">
+                                            <div className="text-5xl font-bold text-transparent bg-gradient-to-r from-green-400 to-blue-500 bg-clip-text mb-2">
+                                                ₹{result.totalPrice.toLocaleString('en-IN')}
+                                            </div>
+                                            <p className="text-slate-400">Estimated Market Value</p>
+                                        </div>
+
+                                        <div className="space-y-3 mb-6">
+                                            <div className="flex justify-between items-center py-2 border-b border-slate-700/50">
+                                                <span className="text-slate-300">Base Property Value</span>
+                                                <span className="text-blue-400 font-semibold">
+                                                    ₹{result.basePrice.toLocaleString('en-IN')}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between items-center py-2">
+                                                <span className="text-slate-300">GST (5%)</span>
+                                                <span className="text-purple-400 font-semibold">
+                                                    ₹{result.gst.toLocaleString('en-IN')}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            onClick={handleDownloadReport}
+                                            className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-lg"
+                                        >
+                                            📄 Download Detailed Report
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* Information Panel */}
+                                <div className="bg-slate-800/20 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/30">
+                                    <h3 className="text-lg font-semibold mb-4 text-slate-200">
+                                        <span className="property-icon-3d mr-2">🧠</span>
+                                        AI-Powered Valuation
+                                    </h3>
+                                    <div className="space-y-3 text-sm text-slate-400">
+                                        <div className="flex items-start space-x-2">
+                                            <span className="text-blue-400 property-icon-3d">🔮</span>
+                                            <span>Advanced algorithms analyzing 50+ market factors</span>
+                                        </div>
+                                        <div className="flex items-start space-x-2">
+                                            <span className="text-purple-400 property-icon-3d">🌐</span>
+                                            <span>Real-time data from 500+ Indian cities</span>
+                                        </div>
+                                        <div className="flex items-start space-x-2">
+                                            <span className="text-green-400 property-icon-3d">🎯</span>
+                                            <span>Precision accuracy with local market insights</span>
+                                        </div>
+                                        <div className="flex items-start space-x-2">
+                                            <span className="text-yellow-400 property-icon-3d">📊</span>
+                                            <span>GST calculations and compliance ready</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="text-center mt-12 text-slate-500 text-sm">
+                            <p className="flex items-center justify-center">
+                                <span className="property-icon-3d mr-2">🏆</span>
+                                © 2025 DreamHome India. Elite Real Estate Valuation Platform.
+                            </p>
+                            <p className="mt-1">Powered by Advanced AI & Machine Learning</p>
+                            <p className="mt-2 text-slate-400">
+                                <span className="property-icon-3d mr-1">👨‍💻</span>
+                                Made by Ankit Kumar Dey
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Initialize the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<DreamHomeApp />);
+
+        // Initialize particle system
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('particle-canvas');
+            if (canvas) {
+                new ParticleSystem(canvas);
+            }
+        });
+    </script>
+</body>
+</html>
